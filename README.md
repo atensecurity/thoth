@@ -6,10 +6,9 @@ GitOps-first tenant bootstrap via `thothctl`.
 
 ## Install
 
-v0.3.15 is the latest release for the macOS runtime, including `thoth` and
-`thothctl` for Apple Silicon, Intel and Linux. Windows remain at v0.3.6;
-use the explicit version below because the global latest release contains
-macOS assets only.
+The latest release ships `thoth` and `thothctl` for macOS (Apple Silicon and
+Intel) and Linux (x86_64 and arm64). Release notes and every asset are on the
+[releases page](https://github.com/atensecurity/thoth/releases).
 
 **macOS (Homebrew)**
 
@@ -23,7 +22,7 @@ thothctl --version
 **macOS (Notarized PKG)**
 
 ```bash
-curl -LO https://github.com/atensecurity/thoth/releases/download/v<VERSION>/thoth-macos-universal.pkg
+curl -LO https://github.com/atensecurity/thoth/releases/latest/download/thoth-macos-universal.pkg
 sudo installer -pkg thoth-macos-universal.pkg -target /
 /usr/local/bin/thoth --version
 /usr/local/bin/thothctl --version
@@ -40,20 +39,16 @@ xcrun stapler validate thoth-macos-universal.pkg
 **Linux**
 
 ```bash
-curl -fsSL https://install.atensecurity.com/thoth | THOTH_VERSION=0.3.15 sh
+curl -fsSL https://install.atensecurity.com/thoth | sh
 ```
 
 **Windows**
-Download v0.3.6: https://github.com/atensecurity/thoth/releases/tag/v0.3.6
+Windows builds are published separately from the macOS and Linux release.
+See the [releases page](https://github.com/atensecurity/thoth/releases).
 
 ## Enterprise deployment notes
 
 - macOS release artifacts ship as universal binaries for `thoth` and `thothctl`.
-- When Apple Developer ID signing secrets are configured in release automation, the pipeline
-  publishes:
-  - signed binaries
-  - a notarized installer package (`thoth-macos-universal.pkg`)
-  - signing metadata (`signing-metadata.json`) for policy teams
 - Use publisher/trust-based rules in Santa/Jamf/Intune where possible. Keep SHA256
   allowlisting as a fallback control for emergency pinning.
 
