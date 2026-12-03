@@ -2,6 +2,25 @@
 
 All notable changes to `thoth` and `thothctl` are documented in this file.
 
+## 0.4.1 - 2026-12-02
+
+This release adds the `thothctl agents baseline` commands and changes how `thothctl evidence pack download` reads
+evidence packs. Update before you use either against a current Thoth platform.
+
+### Added
+
+- `thothctl agents baseline status`, `report`, `start`, `freeze`, `accept`, `decline`, `settings` and `stop` run the
+  behavioural baseline for one agent from a terminal. Accepting and declining name the revision and the report hash
+  you reviewed, and need a signed-in organization admin with recent MFA (or, on a keyless stack, a fresh sign-in from
+  your identity provider). An API key can only change the deviation settings and is refused before any request is
+  sent. Accepting a baseline applies no rule and never switches an agent to enforce.
+
+### Changed
+
+- `thothctl evidence pack download` reads each part from your Thoth API with your own credential, so a
+  download no longer goes through a link to cloud storage. It needs a Thoth platform that serves pack
+  parts; an older `thothctl` cannot download packs from it, so update (`thothctl update`) first.
+
 ## 0.4.0 - 2026-11-28
 
 This release adds the Claude Code hook, the customer-hosted MCP gateway mode and `thothctl` commands for held policy
