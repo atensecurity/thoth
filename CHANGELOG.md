@@ -2,6 +2,50 @@
 
 All notable changes to `thoth` and `thothctl` are documented in this file.
 
+## 0.4.2 - 2026-12-05
+
+This release makes `thoth hook install` and `thoth hook doctor` tell you up front when the Claude Code hook could not
+reach an enforcer, and adds `--runtime shared` for workspaces on Thoth's shared trial and self-serve runtime. `thothctl`
+has no command changes. Read Known limits before you use the shared runtime.
+
+### Added
+
+- `thoth hook install claude-code --runtime shared` writes `--runtime shared` into the hook's arguments for a workspace
+  on Thoth's shared trial or self-serve runtime. The hook then sends to `https://api.atensecurity.com`, the host
+  compiled into the binary, instead of `enforce.<tenant>.<apex-domain>`; nothing in the environment, the settings or the
+  tenant changes that host, and the hook never falls back from one runtime to the other. `--runtime dedicated`, the
+  default, is the behaviour of 0.4.1 and removes the argument. `shared` cannot be combined with `--apex-domain` or
+  `--trust-bundle`. The hook refuses it on a machine that holds an Aten trust bundle for the tenant (a customer-hosted
+  stack always has one), when the file at the bundle location cannot be read as a bundle, and when an administrator
+  `hook-policy.json` does not allow the default apex domain.
+- When the shared runtime refuses a call, the hook still blocks it and says why in plain words: the agent is not
+  registered yet, the evaluation has ended, there is no active workspace, billing is paused, or the key does not cover
+  the agent. The agent (`claude-code`, or the one named by `--agent-id`) must be registered in the workspace before
+  its first call.
+- `thoth hook doctor` prints `runtime: shared` or `runtime: dedicated`, and checks the host the hook will use.
+
+### Changed
+
+- `thoth hook install claude-code` now checks, before it writes anything, that the enforcer host the hook will use
+  resolves from this machine, and refuses to write a hook that would block every tool call. `--skip-reachability-check`
+  writes it anyway. It checks only when `THOTH_TENANT_ID` is set, against `--apex-domain` if you give one and the
+  default domain otherwise. If the host resolves but a TLS handshake fails, it warns and still writes the hook. No
+  credential is read or sent by the check.
+- `thoth hook doctor` probes the same host (a lookup and a TLS handshake, no credential) and exits non-zero when it
+  does not resolve or cannot be reached. It reads the tenant from `THOTH_TENANT_ID` in your shell, else from the
+  `env` block of the settings file that holds the hook; when it finds none it says so and does not check.
+- A tool call that fails with `enforcer_transport_error` now ends with "Run `thoth hook doctor` to check whether the
+  enforcer host can be reached."
+
+### Known limits
+
+- The shared runtime mode has been tested against mock servers and the enforcer's own request handling, not yet
+  against a live shared workspace.
+- On the shared runtime the hook sends no endpoint or fleet identity, so per-device quarantine does not apply to it.
+  The workspace kill switch, agent quarantine and session isolation still do.
+- `--runtime shared` is for Thoth's shared runtime only. A customer-hosted or dedicated stack keeps the default,
+  `dedicated`, with its own `enforce.<tenant>` host.
+
 ## 0.4.1 - 2026-12-02
 
 This release adds the `thothctl agents baseline` commands and changes how `thothctl evidence pack download` reads
