@@ -2,6 +2,99 @@
 
 All notable changes to `thoth` and `thothctl` are documented in this file.
 
+## 0.4.4 - 2026-12-10
+
+This release is about the day a machine's API key stops working. The Claude Code hook now says that its key was not
+accepted, where it gave a generic error, and warns before the key expires. `thoth hook doctor`, `thoth health`,
+`thothctl api-keys list` and the enterprise kit's checks report how the key stands, so an administrator can see an
+expiry coming across a fleet. A call made with a key that is not accepted is still blocked: nothing here lets a call
+through. Some output, some exit codes and two recorded reason codes change: read Changed before you upgrade a fleet or a
+script. Nothing in this release needs a newer platform than 0.4.3 did (v0.6.50 for the commands that release added).
+
+### Fixed
+
+- **The Claude Code hook says when its key was not accepted.** An API key expires 90 days after it is created unless
+  it was given another lifetime, and it can be revoked. Until now the hook then blocked every tool call with "Thoth
+  could not get a decision from the enforcer (enforcer_http_error)", which pointed nowhere. It now says: "this
+  machine's Thoth key was not accepted (it may have expired or been revoked), so the call was not run. Ask your Thoth
+  workspace admin for a new key, then retry." The message is the same for an expired, a revoked and an unknown key,
+  because Thoth answers all three alike; when the key was delivered with its expiry date and that date has passed, the
+  hook adds the date. A key that is not accepted for one call (for example it was issued for another agent), and a
+  sign-in that has expired, have their own messages. The call is still blocked in every case: nothing here lets a call
+  through. The reason recorded with such a call changes too: see Changed.
+- `thoth health` reports a key as expired from the moment its expiry time passes, not a day later.
+- `thothctl proposals` printed the wrong hint with some errors. It chose the hint by looking for the digits of an HTTP
+  status anywhere in the error text, which includes the address it called, so an address that happened to contain
+  `403`, `404`, `409` or `503` could turn one error into the hint for another. The hint now follows the status the
+  platform returned.
+
+### Added
+
+- **A warning before the key expires.** During the last tenth of a key's life (the last 9 days of a 90-day key) Thoth
+  attaches a warning to each decision. The hook now reads it, records it, and writes one line to stderr, at most once a
+  day and only on a call that goes ahead: "Thoth: this machine's key expires in about 8 days (on 18 December 2026).
+  Tool calls are not affected yet. Ask your Thoth workspace admin for a new key before then." It never blocks a call
+  and is never added to a blocked one.
+- **The key's expiry date can travel with the key.** A key file may carry the date beside the key:
+  `{"api_key": "...", "expires_at": "2027-03-10T00:00:00Z"}`. The date is not a secret and is optional. With it, the
+  hook's notice starts 14 days ahead, and `thoth hook doctor` and `thoth health` report the days left. Releases before
+  this one ignore the field.
+- **`thoth hook doctor` and `thoth health` report how the key stands**, from what the machine has recorded:
+  `ok`, `expiring` (14 days or fewer, or Thoth has warned), `expired`, `rejected` (Thoth refused the key at the hook's
+  last call) or `unknown` (no date came with the key). `doctor` prints a `key:` line, warns for `expiring`, and fails
+  for `expired` and `rejected`. `thoth health` prints an `api_key:` line, and `--json` adds `key_state`,
+  `expiry_source` and `last_rejected_at` to the `api_key` object; no field is removed. Neither command sends the key
+  anywhere, so neither can confirm that a key Thoth has not yet refused is still good. The record is
+  `~/.thoth/hook-key-state.json`, which holds dates only.
+- **`thothctl api-keys list` shows each key's expiry and the days left**, and marks a key with 14 days or fewer to go.
+  `--json` keeps every field the platform returns and adds `days_left`. `thothctl api-keys create` prints `days_left`
+  under `expires_at`.
+- **The enterprise kit delivers and reports the key's expiry.** `make-team-key-pkg.sh --expires-at <date>` installs the
+  date beside the team key as a root-owned file, `deliver-thoth-credentials.sh` copies it into each user's key file,
+  and `thoth-verify.sh`, `Thoth-Verify.ps1` and the Jamf extension attribute report a `key=` field with three new
+  statuses: `key-expiring` (exit code 16), `key-expired` (17) and `key-rejected` (18). The date is optional: a machine
+  whose key came without one verifies as before and reads `key=unknown`. `untrusted` means what it did.
+
+### Changed
+
+- `thoth health` treats a key as due for rotation 14 days before it expires, where it was 7
+  (`THOTH_API_KEY_ROTATE_WITHIN_DAYS` still sets another period). With the API key gate required, a key the hook saw
+  refused fails the gate, as an expired key does.
+- `thothctl api-keys list` without `--json` prints one readable block for each key where it printed the platform's
+  JSON. What to do: a script that reads this command's output must pass `--json`, which keeps every field it had.
+- `thoth hook doctor` exits 1 when the key's recorded expiry date has passed or the hook saw the key refused, where it
+  exited 0 if everything else was in order. What to do: nothing if you treat a failing `doctor` as a machine that
+  needs attention, which this one does.
+- The enterprise kit's `thoth-verify.sh` and `Thoth-Verify.ps1` exit 16, 17 or 18 for a key that expires soon, has
+  expired or was refused, where they exited 0, and their status line and the Jamf extension attribute gain a `key=`
+  field. A machine whose key came without an expiry date, and that Thoth has neither warned nor refused, verifies as
+  before. What to do: if your device management tool treats any exit code other than 0 as a failed machine, decide
+  how it should show 16 (the key still works and needs replacing soon), and expect a new field if you parse the line.
+- A decision that could not be fetched because the credential was refused is recorded with the reason
+  `enforcer_credential_rejected` (HTTP 401) or `enforcer_credential_not_authorized` (HTTP 403), where it was
+  `enforcer_http_error`, by the hook, the MCP proxy and the gateway. Other HTTP errors keep `enforcer_http_error`. What to do: an alert or a search
+  that matches `enforcer_http_error` to find refused keys must also match the two new reasons.
+
+### Known limits
+
+- **The daily "expires soon" line may not be seen.** The hook writes it to its stderr on a call that goes ahead, and
+  whether Claude Code shows a hook's stderr for such a call depends on its version and mode. Aten has not observed the
+  line in a running Claude Code. Rely on `thoth hook doctor`, `thoth health`, `thothctl api-keys list` and the kit's
+  statuses for the warning, not on anyone seeing the line.
+- **Nothing in this release has been exercised on a managed Mac under a device management tool.** The hook's
+  messages, the key record and the kit's statuses are checked by automated tests, the kit's with stand-in commands;
+  none has been run on a Mac enrolled in Jamf or another MDM, with a real key that expired or was revoked, and
+  `Thoth-Verify.ps1` has not been run on Windows. Try it on a test group before a fleet.
+- The hook cannot tell an expired key from a revoked or an unknown one, because Thoth gives the same answer for all
+  three. It names the expiry only when the date was delivered with the key.
+- The checks know a key's expiry only when the date was delivered with the key or Thoth has started to warn (the last
+  tenth of the key's life). A key delivered without a date reads `unknown` until then, and a key revoked early reads
+  `ok` or `unknown` until that user's hook next asks for a decision.
+- `rejected` is recorded by each user's own hook, in that user's home directory. A check that runs as another account
+  (root during inventory) sees it only by running `thoth health` as that user, which the Jamf extension attribute and
+  `thoth-verify.sh --user` do.
+- The limits listed for 0.4.3 below still apply.
+
 ## 0.4.3 - 2026-12-09
 
 Requires platform: v0.6.50
