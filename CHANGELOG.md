@@ -59,8 +59,8 @@ new commands need platform v0.6.50 or later.
 
 ### Security
 
-- The Claude Code hook's local scan can no longer be switched off from the environment. To turn it
-  off on purpose, run `thoth hook install claude-code --data-handling-local-scan off`.
+- The Claude Code hook's local scan can no longer be switched off from the environment. It is set
+  when the hook is installed.
 - The hook refuses more of the commands that read a credential or the environment, and
   `thoth hook doctor` warns when a credential is exposed to the model's shell.
 - The hook labels a call that writes to a place that runs code later, so Thoth can hold it for a
@@ -87,7 +87,7 @@ new commands need platform v0.6.50 or later.
 ### Changed
 
 - `thoth hook install claude-code` now checks that the Thoth host can be reached from this machine
-  before it writes the hook. `--skip-reachability-check` writes it anyway.
+  before it writes the hook.
 - `thoth hook doctor` exits non-zero when the host cannot be reached.
 
 ## 0.4.1 - 2026-12-02
@@ -112,10 +112,9 @@ held policy bundle changes, and changes several behaviours (search this section 
 
 ### Security
 
-- Security fixes in the MCP proxy's handling of modified arguments and in tenant ID validation.
-  Upgrade.
-- **Upgrade note: the proxy no longer passes Thoth credentials to a stdio upstream server.** An
-  upstream that relied on receiving such a variable no longer does.
+- Security fixes in the MCP proxy's argument handling and in tenant ID validation. Upgrade.
+- **Upgrade note:** the proxy's environment handling for stdio upstream servers changed. An upstream
+  that relied on receiving a Thoth variable no longer does.
 
 ### Added
 
@@ -134,16 +133,15 @@ held policy bundle changes, and changes several behaviours (search this section 
   `approvals approvers`, `--argument-condition` on policy rules, and
   `settings data-handling set --locked true`.
 - `thoth run` can withhold values before they leave the machine (`--data-handling-tool-arguments`,
-  `--data-handling-prompts`), with a local scan that sends counts and categories only. The scanner's
-  ruleset hash is `9e7e25ec9d1f280b12f6006726cfc9efdaf5a0dc24585b08eb513e140ff3ae46`. Local scan adds
-  the `mrn` and `dob` categories; they are pattern detectors, not a compliance control.
+  `--data-handling-prompts`), with a local scan that sends counts and categories only. Local scan
+  adds the `mrn` and `dob` categories; they are pattern detectors, not a compliance control.
 
 ### Changed
 
 - **Upgrade note:** scripts that parse the old default output of `thothctl tools list` must add
   `--json`. The `--json` output of `thothctl approvals list`, `get` and `resolve` also changes.
 - **Upgrade note:** when any secret-broker setting is on, a missing secret or a failed lookup now
-  refuses the call instead of forwarding it without the header.
+  refuses the call.
 - **Upgrade note:** the MCP gateway refuses a leased secret outside the accepted length. Check a
   secret before you bind it.
 - A decision request too large to evaluate is blocked with the reason `enforcer_request_too_large`.
@@ -172,12 +170,11 @@ release first: from 0.3.16 on, every update is verified.
 
 ## 0.3.15 - 2026-11-05
 
-macOS and Linux release. Windows artifacts are not included and remain at v0.3.6.
+macOS and Linux release.
 
 ### Security
 
-- Security fixes in the MCP proxy's argument handling: policy is now evaluated on the arguments that
-  will actually run. Anyone running the proxy should update.
+- Security fixes in the MCP proxy's argument handling. Upgrade.
 
 ### Added
 
@@ -195,8 +192,8 @@ macOS and Linux release. Windows artifacts are not included and remain at v0.3.6
 
 ## 0.3.14 - 2026-10-29
 
-macOS and Linux release. Windows artifacts are not included and remain at v0.3.6. Evidence pack
-commands need platform v0.6.18 or later; session isolation needs v0.6.14 or later.
+macOS and Linux release. Evidence pack commands need platform v0.6.18 or later; session isolation
+needs v0.6.14 or later.
 
 ### Added
 
@@ -211,8 +208,7 @@ commands need platform v0.6.18 or later; session isolation needs v0.6.14 or late
 
 ## 0.3.13 - 2026-10-28
 
-macOS release. Linux and Windows artifacts are not included and remain at v0.3.6. Some commands need
-platform v0.6.13 or later.
+macOS release. Some commands need platform v0.6.13 or later.
 
 ### Added
 
@@ -235,7 +231,7 @@ platform v0.6.13 or later.
 
 ## 0.3.12 - 2026-10-24
 
-macOS release. Linux and Windows artifacts are not included and remain at v0.3.6.
+macOS release.
 
 ### Added
 
@@ -249,7 +245,7 @@ macOS release. Linux and Windows artifacts are not included and remain at v0.3.6
 
 ## 0.3.11 - 2026-10-24
 
-macOS release. Linux and Windows artifacts are not included and remain at v0.3.6.
+macOS release.
 
 ### Added
 
@@ -260,7 +256,7 @@ macOS release. Linux and Windows artifacts are not included and remain at v0.3.6
 
 ## 0.3.10 - 2026-10-23
 
-macOS release. Linux and Windows artifacts are not included and remain at v0.3.6.
+macOS release.
 
 ### Fixed
 
@@ -270,7 +266,7 @@ macOS release. Linux and Windows artifacts are not included and remain at v0.3.6
 
 ## 0.3.9 - 2026-10-23
 
-macOS release. Linux and Windows artifacts are not included and remain at v0.3.6.
+macOS release.
 
 ### Changed
 
@@ -286,7 +282,7 @@ macOS release. Linux and Windows artifacts are not included and remain at v0.3.6
 
 ## 0.3.8 - 2026-10-19
 
-macOS release. Linux and Windows artifacts are not included and remain at v0.3.6.
+macOS release.
 
 ### Added
 
@@ -311,7 +307,7 @@ macOS release. Linux and Windows artifacts are not included and remain at v0.3.6
 
 ## 0.3.7 - 2026-09-12
 
-macOS release. Linux and Windows artifacts are not included and remain at v0.3.6.
+macOS release.
 
 ### Security
 
