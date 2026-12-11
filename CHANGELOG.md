@@ -2,6 +2,60 @@
 
 All notable changes to `thoth` and `thothctl` are documented in this file.
 
+## 0.4.5 - 2026-12-11
+
+Requires platform: v0.6.53
+
+This release lets a machine on a dedicated or customer-hosted deployment add itself to your endpoint inventory, runs
+the MCP proxy on trial and self-serve workspaces, and makes `thothctl` sign-in and key creation work on a
+customer-hosted deployment. Two changes need action before you upgrade: approving a policy rule with `thothctl` now
+needs `--revision`, and `thoth run` with a custom apex domain needs your trust bundle. Read Changed first. Enrolment
+and approving a rule by revision need platform v0.6.53 or later.
+
+### Changed
+
+- `thothctl governance policies decide --decision approve` now needs `--revision <N>`, the `rule_revision` that
+  `thothctl governance policies list` prints for the rule you reviewed. If the rule changed since, nothing is decided.
+  Workspaces on platform v0.6.53 refuse an approval without a revision, so update `thothctl` and add `--revision` to
+  any script that approves rules. Rejecting needs no revision.
+- `thoth run` with an `--apex-domain` other than the default now needs the Aten-signed trust bundle for your tenant
+  (`--trust-bundle <FILE>`, or the location the hook uses) and refuses to start without one. Install the bundle from
+  your deployment kit before you upgrade. The default apex and `--runtime shared` are unchanged.
+- `thoth run --runtime shared` now refuses `--trust-bundle`, as the hook does, where it ignored it without a word. A
+  trust bundle is for a dedicated or customer-hosted deployment; remove the option when you use the shared runtime.
+- The enterprise kit's Jamf extension attribute adds an `enrol=` field to its status line. If you parse the line,
+  expect the new field.
+- With platform v0.6.53, an endpoint that `thoth` registers with a runtime key starts in `enforce`, also with
+  `THOTH_ENV=dev`; a signed-in admin sets shadow or off. With an organisation key,
+  `thothctl agents mode set --after-decline` can only make the setting stricter.
+
+### Added
+
+- Fleet enrolment, on a dedicated or customer-hosted deployment. `thothctl api-keys create --fleet-id <fleet id>
+  --permission enroll` creates a key that can only add machines in that fleet to your endpoint inventory.
+  `thoth hook enrol` uses it, with the agent key the hook already has, to list this machine; running it again is safe.
+  The Claude Code hook also enrols the machine in the background on first use when the enrolment key is installed, and
+  enrolment never delays or changes a decision. `thoth hook doctor` and `thoth health` show whether the machine is
+  enrolled. The enterprise kit can deliver the enrolment key to each Mac with Jamf.
+- The MCP proxy works with trial and self-serve workspaces: `thoth wrap-config --runtime shared` or
+  `thoth run --runtime shared`. Register each agent in the workspace first. On the shared runtime the proxy does not
+  register the machine as an endpoint, so quarantining one device does not apply; agent quarantine and the kill switch
+  do.
+- `--redirect-uri` on every `thothctl` command that connects to your deployment.
+
+### Fixed
+
+- `thothctl auth login`, and commands that ask you to sign in again such as `thothctl api-keys create`, work on a
+  customer-hosted deployment without `--redirect-uri`.
+- When `thothctl api-keys create` fails and the answer is lost, the error says a key may have been created and how to
+  find and revoke it with `thothctl api-keys list` and `thothctl api-keys revoke` before you run it again.
+- `thoth hook doctor` reads the key's expiry date from `THOTH_API_KEY_EXPIRES_AT`, as `thoth health` does, and both
+  say when that value is set but cannot be read.
+- `thothctl` no longer warns about a sign-in link on your identity provider's host; it asks you to check the address
+  and open the link.
+- When the platform returns a new key without its value, `thothctl api-keys create` says to revoke that key before you
+  create another.
+
 ## 0.4.4 - 2026-12-10
 
 This release is about the day a machine's API key stops working. Some output, some exit codes and two
