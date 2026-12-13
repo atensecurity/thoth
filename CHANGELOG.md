@@ -7,7 +7,7 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 ### Added
 
 - `thothctl settings changes list`, `show`, `approve` and `reject`: settings changes an API key asked for that wait
-  for a signed-in admin because they loosen security (today: data handling, the outside-recipient guard, the compliance declaration and fleets). `show` lists the setting now, what the
+  for a signed-in admin because they loosen security (today: data handling, the outside-recipient guard, the compliance declaration, fleets, the MCP vendor registry and the SIEM decision stream). `show` lists the setting now, what the
   change would set and each field it loosens; `approve` shows the same, needs `--yes` or a typed confirmation, and
   runs the same fresh second factor or sign-in as other approvals. An API key is refused before anything is sent.
   Needs the platform release that holds a key's loosening data handling change.
@@ -23,6 +23,7 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 - `thothctl fleets update`, `delete`, `pause` and `rollback` with an API key: when the change loosens the fleet, they
   say that nothing changed, name the pending change and how an admin approves it. `thothctl settings changes show`
   reads a held fleet change as the fleet it would leave, with the fleet and the action.
+- `thothctl settings decision-stream set` with an API key: the same, for a change that sends the SIEM less.
 
 ## 0.4.6 - 2026-12-12
 
