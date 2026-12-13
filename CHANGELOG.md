@@ -54,18 +54,14 @@ where developers sign in instead needs the hook installed with `--credential ses
 - `thothctl agents mode set --help` now says what an approved scope does: it lets the agent's calls pass Thoth's
   identity check in enforce, and does not let a tool run without a hold. To let specific tools run without a hold, an
   org admin approves a policy rule that grants them (`thothctl governance policies`). Nothing else changes.
-- The Claude Code hook no longer blocks an agent in observe mode only because Thoth cannot be reached. When the
-  enforcer cannot be reached, the call goes ahead if this machine kept a decision signed by Thoth, less than 12 hours old, saying the agent is in observe mode, and no later
-  answer from Thoth said otherwise: a decision that was not observe, a refused key, or containment (kill switch,
-  quarantined agent or endpoint, isolated session). The call's own checks on this machine must also have passed, and
-  its arguments must be 64 KiB or smaller. "Cannot be reached" means the connection itself failed, or the request
-  timed out or got HTTP 502, 503 or 504 and a short health check of the same Thoth host failed too. If the health
-  check answers, the call is blocked as an error and the observe-mode evidence stops applying. The hook prints one line on stderr saying so and adds the call to
-  `~/.thoth/hook-offline/allowed-while-unreachable.jsonl`, with arguments redacted and cut short. These calls are not
-  sent to Thoth. Enforce, missing or older evidence, containment, a refused key, an HTTP 500 and every other answer
-  from Thoth still block. On a dedicated or customer-hosted deployment this works only when your trust bundle
-  carries that deployment's decision receipt key (below); without one, an unreachable enforcer still blocks every
-  call.
+- The Claude Code hook still fails closed, with one exception: it no longer blocks an agent in observe mode only
+  because Thoth cannot be reached. Observe only records what enforcing would decide, so an agent that a recent
+  decision signed by Thoth confirmed is in observe can keep working for a short time while Thoth is unreachable. A
+  stale or unsigned decision is never reused. The hook prints a line saying so and records the call on the machine;
+  these calls are not sent to Thoth and do not appear in your workspace's activity. Enforce, containment (kill switch,
+  quarantined agent or endpoint, isolated session), a refused key and any other answer from Thoth still block. On a
+  dedicated or customer-hosted deployment this works only when your trust bundle carries that deployment's decision
+  receipt key (below); without one, an unreachable enforcer still blocks every call.
 - A trust bundle can now carry your deployment's decision receipt public key, signed by Aten with the rest of the
   bundle, so the hook on a dedicated or customer-hosted deployment can check observe-mode decisions while that
   deployment cannot be reached. Send the public key with your certificate pin when you ask for a bundle.
@@ -122,19 +118,10 @@ where developers sign in instead needs the hook installed with `--credential ses
   directory above it is a real directory owned by root (or by you, under `--output-root`) that no one else can write
   (world-writable only with the sticky bit); otherwise it leaves the file and says why. On Windows it removes nothing
   and lists each file for you to remove by hand.
-- The Claude Code hook's self-protection no longer refuses a shell command only because it names a protected path. It
-  now parses the command: a path that is only printed (`echo`, `printf`), written into a log file, fed to `cat` or
-  `tee` in a heredoc, used as a commit message or searched for with `grep` is allowed, when every other command on
-  the line is on a short list of everyday commands (such as `cat`, `tee`, `ls`, `mkdir`, `git add`, `git commit`,
-  `git status`), called by bare name with only options that cannot read a list of files or run a program. Giving a
-  protected path to a program, reading or writing it through a redirection, setting a variable to it, or naming it
-  beside any other program, a program given by path or named at run time, a variable set for a command, another
-  option, a redirection to or from a file named at run time, or output (a redirection, or a file given to `tee`,
-  `touch` or `mkdir`) into a file that runs or configures programs (git configuration and hooks, shell start-up
-  files, service units, scheduled jobs) is still refused, and so is anything it cannot parse.
-- Every self-protection refusal now names the program, the path or text it matched and the rule (state directory,
-  Claude Code settings, hook policy and trust bundle, credential variable, environment dump, nested Claude Code
-  session, destructive git command), where it used to print one generic sentence.
+- The Claude Code hook's self-protection no longer refuses a shell command only because it names a protected path.
+  It now reads the command: one that only mentions a protected path, such as in a message or a log line, runs, and one
+  that reads, changes or runs a protected file is still refused.
+- Every self-protection refusal now names what it matched and the rule, where it used to print one generic sentence.
 - A `thothctl` command given a file in `.thoth`, such as a saved sign-in under `~/.thoth/sessions`, is still refused,
   and the refusal now says why: an agent may not use a person's admin session. It suggests running the command
   yourself or using an API key meant for automation (`--org-api-key-file`).
