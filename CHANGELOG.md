@@ -7,7 +7,7 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 ### Added
 
 - `thothctl settings changes list`, `show`, `approve` and `reject`: settings changes an API key asked for that wait
-  for a signed-in admin because they loosen security (today: data handling and the outside-recipient guard). `show` lists the setting now, what the
+  for a signed-in admin because they loosen security (today: data handling, the outside-recipient guard and the compliance declaration). `show` lists the setting now, what the
   change would set and each field it loosens; `approve` shows the same, needs `--yes` or a typed confirmation, and
   runs the same fresh second factor or sign-in as other approvals. An API key is refused before anything is sent.
   Needs the platform release that holds a key's loosening data handling change.
@@ -18,6 +18,8 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
   changed, names the pending change and how an admin approves it, instead of printing the answer as an update.
 - `thothctl settings recipient-policy set` with an API key: the same, for a change that loosens the outside-recipient
   guard. `thothctl settings changes show` lists the fields of any held setting, not only data handling.
+- `thothctl settings compliance set` and `clear` with an API key: the same, for a change that removes a declared
+  regime, clears the declaration or moves it from enforce to observe.
 
 ## 0.4.6 - 2026-12-12
 
