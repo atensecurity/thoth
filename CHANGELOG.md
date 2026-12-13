@@ -7,13 +7,16 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 ### Added
 
 - `thothctl settings changes list`, `show`, `approve` and `reject`: settings changes an API key asked for that wait
-  for a signed-in admin because they loosen security (today: data handling, the outside-recipient guard, the compliance declaration, fleets, the MCP vendor registry, the SIEM decision stream and model artifacts). `show` lists the setting now, what the
+  for a signed-in admin because they loosen security (today: data handling, the outside-recipient guard, the compliance declaration, fleets, the MCP vendor registry, the SIEM decision stream, model artifacts, agent registration and device governance). `show` lists the setting now, what the
   change would set and each field it loosens; `approve` shows the same, needs `--yes` or a typed confirmation, and
   runs the same fresh second factor or sign-in as other approvals. An API key is refused before anything is sent.
   Needs the platform release that holds a key's loosening data handling change.
 
 ### Changed
 
+- `thothctl browser providers upsert` and `browser policies upsert` with an API key: when the change turns a
+  provider or policy off, moves a policy toward monitor or changes its provider or rules, they say that nothing
+  changed, name the pending change and how an admin approves it.
 - `thothctl settings data-handling set` with an API key: when the change loosens anything, it now says that nothing
   changed, names the pending change and how an admin approves it, instead of printing the answer as an update.
 - `thothctl settings recipient-policy set` with an API key: the same, for a change that loosens the outside-recipient
