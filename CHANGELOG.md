@@ -4,44 +4,46 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 
 ## Unreleased
 
+## 0.4.7 - 2026-12-13
+
+Requires platform: v0.6.56
+
 ### Added
 
-- `thothctl settings changes list`, `show`, `approve` and `reject`: settings changes an API key asked for that wait
-  for a signed-in admin because they loosen security (today: data handling, the outside-recipient guard, the compliance declaration, fleets, the MCP vendor registry, the SIEM decision stream, model artifacts, agent registration, device governance, the SIEM destination, the alert webhook, tool risk overrides, MCP control, the secret broker and the model router). `show` lists the setting now, what the
-  change would set and each field it loosens; `approve` shows the same, needs `--yes` or a typed confirmation, and
-  runs the same fresh second factor or sign-in as other approvals. An API key is refused before anything is sent.
-  Needs the platform release that holds a key's loosening data handling change.
+- `thothctl settings changes list|show|approve|reject` lets a signed-in org admin review and decide the changes
+  Thoth holds because an API key asked for them and they would loosen security (data handling, the
+  outside-recipient guard, MCP vendors, fleets, profiles and packs, model artifacts and more). `show` lists exactly
+  what would change and what loosens; `approve` binds to that content, asks for a typed confirmation or `--yes`,
+  needs a fresh sign-in and refuses an API key. Commands that change a held setting now say nothing changed and
+  print the approve command. Needs platform v0.6.56.
+- `thothctl confirm` lets you confirm a change you asked for (for example through an MCP client) from your own
+  terminal, which is how a deployment without a dashboard confirms one. Run it with no argument to list your own
+  pending confirmations, or with the short code Thoth gave you. It shows the change, asks you to type `confirm`,
+  then asks you to sign in again for that confirmation; the sign-in is kept in memory only and works for that one
+  change, once. It refuses an API key and refuses to run without an interactive terminal. Needs platform v0.6.55.
+- `thothctl settings security set --held-action-slack-approval <require_fresh_sign_in|allow>` chooses whether a held
+  action can be approved from Slack. Turning it on needs a signed-in org admin with a fresh sign-in, and an API key
+  cannot turn it on; turning it off is allowed from a key. Only that setting changes. `thothctl` now asks for a fresh
+  sign-in on this command when Thoth requires one.
+- `thothctl verify enforcement --agent-id <id>` checks that enforcement works for an agent without real data and
+  without writing a rule. It sends one call naming Thoth's reserved self-test action, `thoth_self_test_block`,
+  through the same decide API your agents use, with your sign-in or `THOTH_API_KEY` (a key needs the execute
+  permission). For an agent in enforce, Thoth blocks it (reason `self_test`); for an agent in observe, Thoth allows it
+  and records that enforce would have blocked it. Either is a pass (exit 0) and prints one line such as
+  `Self-test: enforce, blocked as expected, <time>`; any other answer exits 1 and says why. `--expect enforce` fails
+  for an agent in observe, for a check in CI. The call is recorded like any other decision, so it shows in the
+  decision list; the command changes nothing else (no mode, quarantine or setting). Switching an agent to enforce
+  stays with a signed-in admin (`thothctl agents mode set --mode enforce`). `--api-url` (or `THOTH_API_URL`) names
+  the runtime when it is not `api.atensecurity.com` or `enforce.<tenant>.<apex domain>`. Needs a platform release
+  with the self-test; against an older platform the command sends nothing, says so and exits 1.
 
-### Changed
+### Fixed
 
-- `thothctl browser providers upsert` and `browser policies upsert` with an API key: when the change turns a
-  provider or policy off, moves a policy toward monitor or changes its provider or rules, they say that nothing
-  changed, name the pending change and how an admin approves it.
-- `thothctl settings data-handling set` with an API key: when the change loosens anything, it now says that nothing
-  changed, names the pending change and how an admin approves it, instead of printing the answer as an update.
-- `thothctl settings recipient-policy set` with an API key: the same, for a change that loosens the outside-recipient
-  guard. `thothctl settings changes show` lists the fields of any held setting, not only data handling.
-- `thothctl settings compliance set` and `clear` with an API key: the same, for a change that removes a declared
-  regime, clears the declaration or moves it from enforce to observe.
-- `thothctl settings set --tool-risk-override` with an API key: when the change lowers a tool's risk tier, removes an
-  override that raised it, or sets a value Thoth does not know, it says that nothing changed, names the pending change
-  and how an admin approves it. The same for a change that loosens MCP control (off, observe, pass-through, or a new
-  approved host). Raising a tool's tier applies at once.
-- `thothctl settings secret-broker set` with an API key: a change that loosens the secret broker (a new or wider
-  allowed host, any change to the bindings, strict endpoint mode or failing on a missing secret turned off, turning it
-  on or off) says that nothing changed and names the pending change, instead of "Saved".
-- `thothctl settings set` with an API key: when the change turns off or moves the SIEM destination or the alert
-  webhook, changes the SIEM provider or clears a signing secret, it says that nothing changed, names the pending
-  change and how an admin approves it. A new `--siem-secret-file` or `--webhook-secret-file` sent with such a change is
-  refused; send the secret on its own.
-- `thothctl fleets update`, `delete`, `pause` and `rollback` with an API key: when the change loosens the fleet, they
-  say that nothing changed, name the pending change and how an admin approves it. `thothctl settings changes show`
-  reads a held fleet change as the fleet it would leave, with the fleet and the action.
-- `thothctl settings decision-stream set` with an API key: the same, for a change that sends the SIEM less.
-- `thothctl model-artifacts register`, `screen`, `verify-provenance` and `activate` with an API key: when the step
-  loosens the artifact's checks, they say that nothing changed, name the pending change and how an admin approves it.
-  `thothctl settings changes show` reads a held model artifact change as the artifact it would leave, with the
-  artifact and the step. `thothctl model-artifacts waive` with an API key is refused: a waiver is a person's decision.
+- `thothctl mcp vendors approve` and `deny` now change only whether the vendor is approved. They used to send back
+  only the vendor's name, hosts, source and notes, so Thoth refused the change; every other field (capabilities,
+  manifest signature, runtime identity, egress policy) is now sent back as it was read. Approving a vendor whose
+  manifest signature is not verified says so before anything is sent. When Thoth holds a change made with an API key
+  for an admin's approval, the command says nothing changed and how to approve it.
 
 ## 0.4.6 - 2026-12-12
 
