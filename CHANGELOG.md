@@ -7,7 +7,7 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 ### Added
 
 - `thothctl settings changes list`, `show`, `approve` and `reject`: settings changes an API key asked for that wait
-  for a signed-in admin because they loosen security (today: data handling, the outside-recipient guard, the compliance declaration, fleets, the MCP vendor registry, the SIEM decision stream, model artifacts, agent registration, device governance, the SIEM destination and the alert webhook). `show` lists the setting now, what the
+  for a signed-in admin because they loosen security (today: data handling, the outside-recipient guard, the compliance declaration, fleets, the MCP vendor registry, the SIEM decision stream, model artifacts, agent registration, device governance, the SIEM destination, the alert webhook, tool risk overrides, MCP control, the secret broker and the model router). `show` lists the setting now, what the
   change would set and each field it loosens; `approve` shows the same, needs `--yes` or a typed confirmation, and
   runs the same fresh second factor or sign-in as other approvals. An API key is refused before anything is sent.
   Needs the platform release that holds a key's loosening data handling change.
@@ -23,6 +23,13 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
   guard. `thothctl settings changes show` lists the fields of any held setting, not only data handling.
 - `thothctl settings compliance set` and `clear` with an API key: the same, for a change that removes a declared
   regime, clears the declaration or moves it from enforce to observe.
+- `thothctl settings set --tool-risk-override` with an API key: when the change lowers a tool's risk tier, removes an
+  override that raised it, or sets a value Thoth does not know, it says that nothing changed, names the pending change
+  and how an admin approves it. The same for a change that loosens MCP control (off, observe, pass-through, or a new
+  approved host). Raising a tool's tier applies at once.
+- `thothctl settings secret-broker set` with an API key: a change that loosens the secret broker (a new or wider
+  allowed host, any change to the bindings, strict endpoint mode or failing on a missing secret turned off, turning it
+  on or off) says that nothing changed and names the pending change, instead of "Saved".
 - `thothctl settings set` with an API key: when the change turns off or moves the SIEM destination or the alert
   webhook, changes the SIEM provider or clears a signing secret, it says that nothing changed, names the pending
   change and how an admin approves it. A new `--siem-secret-file` or `--webhook-secret-file` sent with such a change is
