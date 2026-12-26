@@ -4,6 +4,51 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 
 ## Unreleased
 
+## 0.4.8 - 2026-12-25
+
+Requires platform: v0.6.60
+
+### Added
+
+- `thoth hook install claude-code --enforcer-port <PORT>` lets an administrator point the Claude Code hook at
+  `enforce.<tenant>.<apex domain>` on a port other than 443 (1 to 65535), for a pilot Mac that reaches a
+  customer-hosted deployment through a local port forward with the name mapped to `127.0.0.1`. On macOS a standard
+  user's port forward cannot listen on `127.0.0.1:443`, so before this the hook could not be used on that path. Only
+  the port changes: the host name, the TLS name check and the trust bundle's pins are the same, so a listener that
+  does not present the pinned key for that name is refused before anything is sent. The setting is read from the
+  hook's own arguments only (normally managed settings), never from the environment; an invalid value, or one
+  combined with `--runtime shared`, blocks every call. When nothing answers on the port, the hook behaves as for any
+  unreachable enforcer: enforce blocks, and observe lets a call through only with a recent signed observe decision.
+  `thoth hook doctor` prints the port and checks it, `thoth hook verify-endpoint` takes `--port`, and the install
+  reachability check uses the port. The enterprise kit's `configure-claude-code.sh` takes `--enforcer-port` for a
+  custom apex domain (Jamf parameter `$10`).
+- `thothctl governance policies arming-tools` lists the tools your workspace has declared as `sensitive_data_access`,
+  which arm a policy rule that carries `after_class`, and says plainly when none is declared. `--policy-id` and
+  `--environment` read one rule. It works by the class declared for a tool. Needs platform v0.6.60.
+- `thoth hook install claude-code --scan-output on` also runs the hook after each tool call. It scans what the tool
+  returned on the machine and sends Thoth only the kinds of identifier found (labelled medical record numbers, dates of
+  birth and US social security numbers) and their counts, never the output. A policy rule with `after_class` can then
+  hold a later action. A label counts beside the value or as the column name of a table: CSV, `psql` output, or a
+  query result with column names and rows. Off by default. The scan uses patterns and is not a guarantee. `thoth hook doctor` checks that
+  the platform accepts the reports. Needs platform v0.6.60.
+- `thothctl governance policies simulate --session-tool-call <tool>` names a tool the session already called, to test
+  a rule with `after_tools` or `after_class`.
+
+### Changed
+
+- `thothctl` baseline commands: a learning window now needs 200 actions unless `--min-actions` says otherwise (50 on
+  platform v0.6.59 and earlier). The platform sets the default; a window that has already started keeps its own.
+
+### Fixed
+
+- The Claude Code hook no longer lets a held call run with sensitive values Thoth removed. When Thoth holds a call and
+  also changes its arguments, the hook blocks it straight away and says to remove the sensitive values, instead of
+  waiting for an approval that could not apply to the original call.
+- A saved sign-in file (`THOTH_AUTH_TOKEN_FILE`, the session `thothctl auth login` saves, or the older
+  `~/.thoth/admin-token.jwt`) that starts with `{` but is not a JSON object with a `token` string is no longer sent
+  whole as the bearer token. It now counts as no sign-in, as an empty file does, and the next credential source is
+  used.
+
 ## 0.4.7 - 2026-12-13
 
 Requires platform: v0.6.56
