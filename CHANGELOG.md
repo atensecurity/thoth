@@ -4,6 +4,28 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 
 ## Unreleased
 
+## 0.4.10 - 2026-12-27
+
+Requires platform: v0.6.63
+
+### Fixed
+
+- `thoth run` no longer refuses a tool because its name contains a word such as `run`, `create`, `update` or `write`.
+  It answered `defer_missing_context` when the MCP client sent no original request, which MCP clients don't send, so
+  such a tool never ran, also for an agent in observe. Thoth now decides these calls like any other: an agent in
+  observe runs them, and an enforcing agent follows its rules.
+- `thothctl mcp vendors add` works again: Thoth refused every vendor it sent. It now takes the vendor's capabilities
+  with `--capability` (repeatable, required) and registers the vendor with its manifest signature pending.
+- `thothctl bootstrap --secret-broker-auth-binding` keeps the whole secret reference when it has colons of its own, such
+  as `aws-sm://name` or an ARN. It stored only the part before the first colon.
+- `thothctl browser sync` no longer fails in a workspace without browser policies.
+- `thothctl billing estimate`, `invoices` and `artifacts` print JSON when `--json` is given with `--output`.
+
+### Changed
+
+- `thothctl agents mode set --help` says what lets a tool run without a hold where no risk model scores calls: a
+  governance profile such as `safe-default`, and each tool declared as read or write.
+
 ## 0.4.9 - 2026-12-26
 
 Requires platform: v0.6.62
