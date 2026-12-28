@@ -4,19 +4,6 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 
 ## Unreleased
 
-## 0.4.11 - 2026-12-28
-
-Requires platform: v0.6.63
-
-### Fixed
-
-- An agent in observe is no longer refused by thoth's built-in rules. The Claude Code hook and `thoth run` refused a
-  command that contains `rm -rf`, `curl http://`, `wget http://`, `nc -e`, `mkfs` or `shutdown -h`, and the tools
-  `delete_all_files`, `drop_database`, `format_disk` and `disable_audit_logging`, without asking Thoth which mode the
-  agent is in. They now ask first: in observe the call runs, and from platform v0.6.66 Thoth records that enforcing
-  would have refused it. In enforce, or when Thoth can't be reached, the call is still refused, and the message names
-  the rule. The built-in protection of credential files is unchanged and applies in every mode.
-
 ## 0.4.10 - 2026-12-27
 
 Requires platform: v0.6.63
