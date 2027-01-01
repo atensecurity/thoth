@@ -4,6 +4,20 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 
 ## Unreleased
 
+## 0.4.12 - 2026-12-30
+
+Requires platform: v0.6.63
+
+### Fixed
+
+- `thoth hook doctor` reports a `THOTH_USER_ID` that is not an email address. The hook blocks every call with one, and
+  doctor used to pass.
+- `thoth hook install claude-code` stops when the binary's file is not named `thoth`, for example a link named `thoth`
+  to a downloaded file. It used to install a hook that `doctor` and `uninstall` could not find.
+- When Thoth's address answers 403, the message says that a firewall in front of Thoth may have refused what the call
+  contains, instead of blaming only the key.
+- `thothctl governance policies create --help` says that an org admin who did not write the rule approves it.
+
 ## 0.4.11 - 2026-12-28
 
 Requires platform: v0.6.63
