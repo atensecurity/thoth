@@ -4,6 +4,21 @@ All notable changes to `thoth` and `thothctl` are documented in this file.
 
 ## Unreleased
 
+## 0.4.13 - 2027-01-02
+
+Requires platform: v0.6.67
+
+### Changed
+
+- `thothctl tools confirm` shows the tool's declaration now, the one that will replace it and which agents it covers,
+  and asks before it saves in a terminal. `--yes` saves without asking and `--dry-run` only shows the change. A script
+  without a terminal is not asked, as before.
+- The local scan of the MCP proxy and the Claude Code hook counts a labelled date of birth with a year up to 2029; it stopped at 2026. The
+  scanner's ruleset hash changes to `f1efa71400ed5c123b4fad9c0a2a77a87f519774bb67c40a812e3149520ccc61`. If your
+  workspace accepts local scans, add this hash to `accepted_scanner_ruleset_hashes` before you upgrade,
+  and keep the earlier one until every client is upgraded. Otherwise calls that withhold their
+  arguments are treated as if no scan had run, and some are held for approval.
+
 ## 0.4.12 - 2026-12-30
 
 Requires platform: v0.6.63
